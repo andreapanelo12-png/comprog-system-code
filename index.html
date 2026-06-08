@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Study & Sleep Tracker</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#c8b6ff,#e7c6ff,#ffd6ff);
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#6a4c93;
+    margin-bottom:20px;
+}
+
+nav{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+nav button{
+    background:#9d4edd;
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+nav button:hover{
+    background:#7b2cbf;
+}
+
+.section{
+    display:none;
+}
+
+.active{
+    display:block;
+}
+
+.card{
+    background:#f8f4ff;
+    padding:20px;
+    border-radius:15px;
+    margin-top:15px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    margin-bottom:15px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.save-btn{
+    background:#7b2cbf;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.save-btn:hover{
+    background:#5a189a;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+table,th,td{
+    border:1px solid #ccc;
+}
+
+th{
+    background:#e0aaff;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+}
+
+.balanced{
+    color:green;
+    font-weight:bold;
+}
+
+.sleep{
+    color:orange;
+    font-weight:bold;
+}
+
+.study{
+    color:blue;
+    font-weight:bold;
+}
+
+.both{
+    color:red;
+    font-weight:bold;
+}
+
+.exit-message{
+    text-align:center;
+    font-size:22px;
+    color:#6a4c93;
+    padding:40px;
+}
+
+ul{
+    padding-left:20px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>📚 Daily Study & Sleep Tracker 😴</h1>
+
+<nav>
+<button onclick="showSection('record')">1. Record Today</button>
+<button onclick="showSection('history')">2. View History</button>
+<button onclick="showSection('average')">3. View Average</button>
+<button onclick="showSection('exit')">4. Exit</button>
+</nav>
+
+<!-- RECORD SECTION -->
+
+<div id="record" class="section active">
+
+<div class="card">
+
+<h2>Record Today's Study & Sleep</h2>
+
+<h3>Day <span id="dayNumber">1</span></h3>
+
+<label>Study Hours:</label>
+<input type="number" id="studyHours" step="0.1">
+
+<label>Sleep Hours:</label>
+<input type="number" id="sleepHours" step="0.1">
+
+<button class="save-btn" onclick="recordDay()">
+Save Record
+</button>
+
+</div>
+
+<div class="card">
+<h3>Status</h3>
+<p id="status">No record yet.</p>
+</div>
+
+<div class="card">
+<h3>Reminder</h3>
+<p id="reminder">---</p>
+</div>
+
+<div class="card">
+<h3>Break Activities</h3>
+<ul>
+<li>Stretch</li>
+<li>Drink Water</li>
+<li>Breathing Exercises</li>
+<li>Take a Short Power Nap</li>
+<li>Relax Your Mind</li>
+</ul>
+</div>
+
+</div>
+
+<!-- HISTORY SECTION -->
+
+<div id="history" class="section">
+
+<div class="card">
+
+<h2>Study & Sleep History</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Day</th>
+<th>Study Hours</th>
+<th>Sleep Hours</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="historyTable">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- AVERAGE SECTION -->
+
+<div id="average" class="section">
+
+<div class="card">
+
+<h2>Average Report</h2>
+
+<p id="averageResult">
+No data available.
+</p>
+
+<button class="save-btn" onclick="showAverage()">
+Calculate Average
+</button>
+
+</div>
+
+</div>
+
+<!-- EXIT SECTION -->
+
+<div id="exit" class="section">
+
+<div class="exit-message">
+
+<h2>Thank You For Using The Tracker!</h2>
+
+<br>
+
+<p>📚 Happy Studying and Stay Healthy 😴</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let historyRecords = [];
+let currentDay = 1;
+
+const reminders = [
+"Take a 5–10 minute break every 50 minutes of studying.",
+"Drink enough water while studying.",
+"Do light stretching to relax your body.",
+"Practice deep breathing to reduce stress.",
+"Take a short walk to refresh your mind.",
+"Avoid distractions like social media while studying.",
+"Sleep early so your brain can recover."
+];
+
+function showSection(sectionId){
+
+    const sections =
+    document.querySelectorAll(".section");
+
+    sections.forEach(section=>{
+        section.classList.remove("active");
+    });
+
+    document
+    .getElementById(sectionId)
+    .classList.add("active");
+}
+
+function computeBalance(study,sleep){
+
+    const studyOk =
+    study >= 6 && study <= 8;
+
+    const sleepOk =
+    sleep >= 7 && sleep <= 9;
+
+    if(studyOk && sleepOk){
+        return "Balanced";
+    }
+    else if(studyOk){
+        return "Sleep Unbalanced";
+    }
+    else if(sleepOk){
+        return "Study Unbalanced";
+    }
+    else{
+        return "Both Unbalanced";
+    }
+}
+
+function recordDay(){
+
+    const study =
+    parseFloat(
+    document.getElementById("studyHours").value
+    );
+
+    const sleep =
+    parseFloat(
+    document.getElementById("sleepHours").value
+    );
+
+    if(isNaN(study) || isNaN(sleep)){
+        alert("Please enter study and sleep hours.");
+        return;
+    }
+
+    const status =
+    computeBalance(study,sleep);
+
+    historyRecords.push({
+        day:currentDay,
+        study:study,
+        sleep:sleep,
+        status:status
+    });
+
+    let colorClass="";
+
+    if(status==="Balanced"){
+        colorClass="balanced";
+    }
+    else if(status==="Sleep Unbalanced"){
+        colorClass="sleep";
+    }
+    else if(status==="Study Unbalanced"){
+        colorClass="study";
+    }
+    else{
+        colorClass="both";
+    }
+
+    document.getElementById("status").innerHTML=
+    `<span class="${colorClass}">
+    ${status}
+    </span>`;
+
+    document.getElementById("reminder").innerText=
+    reminders[(currentDay-1)%reminders.length];
+
+    const row=`
+    <tr>
+        <td>${currentDay}</td>
+        <td>${study}</td>
+        <td>${sleep}</td>
+        <td>${status}</td>
+    </tr>
+    `;
+
+    document.getElementById("historyTable")
+    .innerHTML += row;
+
+    currentDay++;
+
+    document.getElementById("dayNumber")
+    .innerText=currentDay;
+
+    document.getElementById("studyHours").value="";
+    document.getElementById("sleepHours").value="";
+
+    alert("Record Saved Successfully!");
+}
+
+function showAverage(){
+
+    if(historyRecords.length===0){
+
+        document.getElementById("averageResult")
+        .innerHTML="No data available.";
+
+        return;
+    }
+
+    let totalStudy=0;
+    let totalSleep=0;
+
+    historyRecords.forEach(record=>{
+
+        totalStudy+=record.study;
+        totalSleep+=record.sleep;
+
+    });
+
+    const avgStudy=
+    (totalStudy/historyRecords.length)
+    .toFixed(2);
+
+    const avgSleep=
+    (totalSleep/historyRecords.length)
+    .toFixed(2);
+
+    document.getElementById("averageResult")
+    .innerHTML=
+    `
+    <b>Average Study Hours:</b> ${avgStudy}<br><br>
+    <b>Average Sleep Hours:</b> ${avgSleep}
+    `;
+}
+
+</script>
+
+</body>
+</html>
